@@ -1,0 +1,133 @@
+{
+  "theorem": "T1_orbit_stabilizer_and_cubic_sum_rule",
+  "symbolic_proof": {
+    "V_formula": "2*L - 4",
+    "E_formula": "3*L - 6",
+    "lambda_L_formula": "-6*L + binomial(3*L - 6, 2) + 12",
+    "lambda_values_L4_to_L10": {
+      "4": 3,
+      "5": 18,
+      "6": 42,
+      "7": 75,
+      "8": 117,
+      "9": 168,
+      "10": 228
+    }
+  },
+  "automorphism_orders": {
+    "V2a": 4,
+    "V2b": 4,
+    "V3a": 6,
+    "V3b": 2,
+    "V4a": 4,
+    "V4b": 2,
+    "V4c": 4,
+    "Q3": 48,
+    "M8": 16,
+    "V5a": 4,
+    "V5b": 2,
+    "V5c": 4
+  },
+  "transition_matrices": {
+    "SUGRA_5_to_4": {
+      "Q3": {
+        "V4a": 12
+      },
+      "M8": {
+        "V4b": 8,
+        "V4c": 4
+      }
+    },
+    "sYM_sub_5_to_4": {
+      "V5a": {
+        "V4a": 1
+      },
+      "V5b": {
+        "V4b": 1
+      },
+      "V5c": {
+        "V4c": 1
+      }
+    },
+    "L4_to_L3": {
+      "V4a": {
+        "V3a": 2
+      },
+      "V4b": {
+        "V3b": 2
+      },
+      "V4c": {
+        "V3b": 2
+      }
+    },
+    "L4_to_L2": {
+      "V4a": {
+        "V2a": 1
+      },
+      "V4b": {
+        "V2b": 1
+      },
+      "V4c": {
+        "V2a": 1
+      }
+    },
+    "L3_to_L2": {
+      "V3a": {
+        "V2a": 3
+      },
+      "V3b": {
+        "V2b": 2,
+        "V2a": 1
+      }
+    }
+  },
+  "proportionality_lambda": {
+    "SUGRA_5_to_4": "1",
+    "sYM_sub_5_to_4": "1",
+    "both_4_to_3": "3",
+    "both_4_to_2": "2",
+    "both_3_to_2": "4"
+  },
+  "N_add_L4_to_L5_SUGRA": {
+    "V4a": {
+      "Q3": 1,
+      "M8": 0
+    },
+    "V4b": {
+      "Q3": 0,
+      "M8": 1
+    },
+    "V4c": {
+      "Q3": 0,
+      "M8": 1
+    }
+  },
+  "sum_rule_L4_cubic_nonadj_check": {
+    "prism": {
+      "aut": 12,
+      "non_adjacent_edge_pairs": 18,
+      "N_add_to_Q3": 3,
+      "N_add_to_M8": 6
+    },
+    "K33": {
+      "aut": 72,
+      "non_adjacent_edge_pairs": 18,
+      "N_add_to_Q3": 0,
+      "N_add_to_M8": 18
+    }
+  },
+  "L2_D7_exact_poles": {
+    "V_331_exact": "pi/10",
+    "V_322_exact": "pi/15",
+    "V_331_arb_25": "[0.3141592653589793238462643 +/- 3.84e-26]",
+    "V_322_arb_25": "[0.2094395102393195492308429 +/- 7.79e-27]",
+    "ratio_V322_over_V331": "2/3",
+    "sYM_sub_over_lead_L2_times_Nc2": "20",
+    "sYM_sub_over_lead_L3_times_Nc2": "[43.27404851374539427439057 +/- 3.82e-24]",
+    "V3b_over_V3a_L3": "[0.8687235698262609520664048 +/- 2.82e-26]",
+    "sYM_sub_over_lead_L4_ref_1008_3327": "44.40538395605(2)",
+    "sYM_sub_over_lead_L5_ref_1207_6666": "45.0271903323262839879154...",
+    "asymptotic_sum_of_weights_L3_to_L5": 48
+  },
+  "checks_passed": true
+}

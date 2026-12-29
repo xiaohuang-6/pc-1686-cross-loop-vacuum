@@ -1,0 +1,221 @@
+{
+  "n_checked_by_calculation": 12,
+  "n_flagged": 4,
+  "n_manual_reading_only": 16,
+  "checked_by_calculation": [
+    {
+      "id": "AUD-01",
+      "source": "arXiv:1804.09311v1 Eqs. (6.9)-(6.11)",
+      "claim": "5-loop D=24/5 N=8 SUGRA leading divergence coefficient -(16*629/25)*(V_a/48 + V_b/16)",
+      "computed": "[-17.8803733333333333 +/- 3.34e-17]",
+      "printed": "[-17.9000000000000000 +/- 3e-21]",
+      "relative_diff": "[0.0010964618 +/- 2.50e-11]",
+      "tolerance_rel": "0.005",
+      "flagged": false,
+      "note": "Exact match to 3 significant figures (-17.8804 rounds to -17.9)."
+    },
+    {
+      "id": "AUD-02",
+      "source": "arXiv:1207.6666v2 Eqs. (5)-(6)",
+      "claim": "5-loop N=4 sYM subleading/leading UV ratio N_c^2 * R_5 = 45.0",
+      "computed": "[45.0271903323262840 +/- 1.21e-17]",
+      "printed": "45.0000000000000000",
+      "relative_diff": "[0.00060422961 +/- 2.75e-12]",
+      "tolerance_rel": "0.005",
+      "flagged": false,
+      "note": "Matches printed 45.0 within rounding (45.0272); note 12*(V_a+2*V_b+V_c) = 48*(V_a/4+V_b/2+V_c/4)."
+    },
+    {
+      "id": "AUD-03",
+      "source": "arXiv:1008.3327 Sec. V (p. 68)",
+      "claim": "3-loop N=4 sYM subleading/leading UV ratio 36*zeta(3) vs printed 43.274",
+      "computed": "[43.2740485137453943 +/- 2.57e-17]",
+      "printed": "[43.2740000000000000 +/- 3e-21]",
+      "relative_diff": "[1.1210830e-6 +/- 8.04e-15]",
+      "tolerance_rel": "0.0005",
+      "flagged": false,
+      "note": "Matches printed 43.274 (43.27404851...); also V_{3b}/V_{3a} = zeta(3) - 1/3."
+    },
+    {
+      "id": "AUD-04",
+      "source": "arXiv:1804.09311v1 Eq. (7.3) L=2 (exact evaluation)",
+      "claim": "2-loop D=7 N=4 sYM subleading/leading ratio 12*(1 + V(3,2,2)/V(3,3,1)) = 20",
+      "computed": "[20.0000000000000000 +/- 3e-21]",
+      "printed": "20.0000000000000000",
+      "relative_diff": "[+/- 1.32e-80]",
+      "tolerance_rel": "1e-60",
+      "flagged": false,
+      "note": "Exact rational 20/N_c^2 contrasts with irrational 36*zeta(3)/N_c^2 at L=3 and 44.405/N_c^2 at L=4."
+    },
+    {
+      "id": "AUD-05",
+      "source": "arXiv:1210.7709v1 Eq. (3.3) vs arXiv:1804.09311v1 Eq. (7.3) L=6",
+      "claim": "Raw coefficient sum of 6-term L=6 planar basis vs reduced 3-term basis (normalization/sign differs)",
+      "computed": "48.0000000000000000",
+      "printed": "[-84.0000000000000000 +/- 3e-20]",
+      "relative_diff": "[1.5714286 +/- 2.86e-8]",
+      "tolerance_rel": "0.01",
+      "flagged": true,
+      "note": "Programmatically flags basis/normalization difference: 1210.7709 sums to +48 (6*(1+1+2+4+2-2)), while 1804.09311 writes -120*(1/2+1/4-1/20) = -84 after IBP reduction and overall sign/prefactor choice."
+    },
+    {
+      "id": "AUD-06",
+      "source": "arXiv:1804.09311v1 Table II (p. 52)",
+      "claim": "Check whether 5-loop N=8 SUGRA D_c=24/5 equals N=4 sYM D_c=26/5",
+      "computed": "[4.80000000000000000 +/- 3e-22]",
+      "printed": "[5.20000000000000000 +/- 3e-22]",
+      "relative_diff": "[0.076923077 +/- 7.72e-11]",
+      "tolerance_rel": "0.001",
+      "flagged": true,
+      "note": "Programmatically flags the L=5 critical-dimension split: 24/5 (D^8 R^4) vs 26/5 (D^2 F^4); at L=6, 2+14/6=13/3 vs 4+6/6=5."
+    },
+    {
+      "id": "AUD-07",
+      "source": "arXiv:1804.09311v1 Eq. (7.3) L=2 vs L=3,4,5",
+      "claim": "Compare subleading-color sum of vacuum weights at L=2 (24) vs L=3,4,5 (48)",
+      "computed": "24.0000000000000000",
+      "printed": "[48.0000000000000000 +/- 3e-21]",
+      "relative_diff": "[0.50000000 +/- 3e-13]",
+      "tolerance_rel": "0.01",
+      "flagged": true,
+      "note": "Programmatically flags factor-of-2 difference between L=2 (24, because 1/4+1/4=1/2) and L=3,4,5 (48, where N_c^2*R_L approaches 48 from below)."
+    },
+    {
+      "id": "AUD-08",
+      "source": "arXiv:2511.21807v3 Eq. (24) (PRD 114, 045008)",
+      "claim": "5-loop genus-1 Konishi anomalous dimension 135*z5 - (243/4)*z3^2 + (11907/32)*z7 vs printed 427.406",
+      "computed": "[427.405557370341507 +/- 1.94e-16]",
+      "printed": "[427.406000000000000 +/- 3e-20]",
+      "relative_diff": "[1.0356187e-6 +/- 2.91e-14]",
+      "tolerance_rel": "1e-5",
+      "flagged": false,
+      "note": "Exact match after visually verifying /4 denominator in rendered PNG p. 5 (427.4059... rounds to 427.406)."
+    },
+    {
+      "id": "AUD-09",
+      "source": "arXiv:2511.21807v3 Eq. (A1)",
+      "claim": "4-loop genus-1 Konishi anomalous dimension -(45/8)*12*z5 vs printed -69.993",
+      "computed": "[-69.9926234721774700 +/- 2.74e-17]",
+      "printed": "[-69.9930000000000000 +/- 1e-20]",
+      "relative_diff": "[5.3795068e-6 +/- 4.40e-14]",
+      "tolerance_rel": "1e-4",
+      "flagged": false,
+      "note": "Exact match to all printed digits (-69.9927... rounds to -69.993)."
+    },
+    {
+      "id": "AUD-10",
+      "source": "arXiv:2511.21807v3 Eq. (A1)",
+      "claim": "5-loop planar Konishi anomalous dimension vs printed 36.64",
+      "computed": "[36.6401079679197128 +/- 4.40e-17]",
+      "printed": "[36.6400000000000000 +/- 3e-21]",
+      "relative_diff": "[2.9467227e-6 +/- 4.16e-16]",
+      "tolerance_rel": "0.001",
+      "flagged": false,
+      "note": "Exact match to all printed digits (36.639... rounds to 36.64)."
+    },
+    {
+      "id": "AUD-11",
+      "source": "arXiv:2511.21807v3 Table I (p. 2)",
+      "claim": "Genus distribution sum 7 + 833 + 90 == 930 total 9-point f-graphs",
+      "computed": "930.000000000000000",
+      "printed": "930.000000000000000",
+      "relative_diff": "0",
+      "tolerance_rel": "1e-60",
+      "flagged": false,
+      "note": "Exact match; 155 - 134 = 21 remaining parameters fixed numerically from twistor rules."
+    },
+    {
+      "id": "AUD-12",
+      "source": "arXiv:1804.09311v1 Eq. (7.15) (p. 58)",
+      "claim": "Compare sum of prefactors in (1/2)V_d + (1/4)(l1+l2)^2 V_j vs (6/5)V_a",
+      "computed": "0.750000000000000000",
+      "printed": "[1.20000000000000000 +/- 3e-22]",
+      "relative_diff": "[0.37500000 +/- 3e-13]",
+      "tolerance_rel": "0.01",
+      "flagged": true,
+      "note": "Programmatically flags nontrivial IBP weight shift: 0.75 vs 1.20 (1.6x factor produced by the D=26/5 IBP identity from Ref. [32])."
+    }
+  ],
+  "manual_reading_only": [
+    {
+      "ref": "arXiv:1804.09311v1",
+      "doi": "10.1103/PhysRevD.98.086021",
+      "scope": "Primary card source; Sec. III, VI, VII, VIII PDF text & Figs. 20-21, Eqs. (7.2)-(7.15) PNGs inspected; Crossref updates=0."
+    },
+    {
+      "ref": "arXiv:2204.06547v1",
+      "doi": null,
+      "scope": "Primary card source (Snowmass White Paper); Sec. 3.8 PDF text inspected; restates PC-1686 vacuum UV bootstrap as open."
+    },
+    {
+      "ref": "arXiv:1210.7709v1",
+      "doi": "10.1103/PhysRevD.87.025018",
+      "scope": "6-loop planar N=4 sYM D=5 divergence; Sec. I-III PDF text & Fig. 5 / Eq. (3.3) PNG inspected; Crossref updates=0."
+    },
+    {
+      "ref": "arXiv:1207.6666v2",
+      "doi": "10.1103/PhysRevLett.109.241602",
+      "scope": "5-loop nonplanar N=4 sYM; full 4-page PDF text & p. 4 Eq. (5)-(6) PNG inspected; Crossref updates=0."
+    },
+    {
+      "ref": "arXiv:1008.3327",
+      "doi": "10.1103/PhysRevD.82.125040",
+      "scope": "4-loop full-color N=4 sYM & double-trace D_c=20/3 (L=3) / 6 (L=4); Sec. V-VI text inspected; Crossref updates=0."
+    },
+    {
+      "ref": "arXiv:2511.21807v3",
+      "doi": "10.1103/l9hj-dmf1",
+      "scope": "PRD 114, 045008 (2026); complete genus-1 5-loop 4-pt integrand; PDF text & Table I / Eq. (24) PNGs inspected; Crossref updates=0."
+    },
+    {
+      "ref": "arXiv:2304.07392",
+      "doi": null,
+      "scope": "Bern et al. (2023) review; Sec. on UV vacuum diagrams & Table 3 inspected; confirms higher-loop structure open."
+    },
+    {
+      "ref": "arXiv:2503.01648",
+      "doi": null,
+      "scope": "Bossard & Stelle (2025), The Ultraviolet Problem in Supergravity; PDF text & bibliography inspected."
+    },
+    {
+      "ref": "arXiv:2408.06686",
+      "doi": null,
+      "scope": "Bern, Herrmann, Roiban, Ruf (2024), Global bases for nonplanar loop integrands; PDF text inspected."
+    },
+    {
+      "ref": "arXiv:2606.28052v2",
+      "doi": null,
+      "scope": "Zhu, He, Han (Sep 2026), Planar loop integrands from cuts in D dimensions; Sec. 1 inspected."
+    },
+    {
+      "ref": "arXiv:2309.16558v1",
+      "doi": null,
+      "scope": "Edison, Mangan, Pavao (2023), Globally color-dual multi-loop integrands; abstract & intro inspected."
+    },
+    {
+      "ref": "arXiv:2410.09859",
+      "doi": "10.1007/JHEP03(2025)192",
+      "scope": "11-loop planar correlator graphical bootstrap; Crossref metadata verified (updates=0)."
+    },
+    {
+      "ref": "arXiv:2503.15593v1",
+      "doi": "10.1103/kl4q-mpwp",
+      "scope": "12-loop planar correlator; Crossref metadata verified (updates=0)."
+    },
+    {
+      "ref": "arXiv:1708.06807",
+      "doi": "10.1103/PhysRevD.96.126012",
+      "scope": "5-loop N=8 SUGRA generalized double-copy integrand; Crossref metadata verified (updates=0)."
+    },
+    {
+      "ref": "arXiv:1609.00007",
+      "doi": "10.1007/JHEP11(2016)125",
+      "scope": "10-loop planar correlators/amplitudes; Crossref metadata verified (updates=0)."
+    },
+    {
+      "ref": "OpenRSI PC-1686 #6208",
+      "doi": null,
+      "scope": "Accepted community submission PCR-6208 (Xinyi Bai, Dec 24, 2026); full issue & review comments inspected and explicitly credited."
+    }
+  ]
+}
