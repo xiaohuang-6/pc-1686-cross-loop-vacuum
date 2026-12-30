@@ -61,22 +61,39 @@
       "B0_str": "-2*y1**2*y2**2*y3 + 2*y1**2*y2*y3**2 + 2*y1*y2**3*y3 - 2*y1*y2**2*y3**2",
       "factorization_theorem": {
         "factored_B0": "-2*y1*y2*y3*(y1 - y2)*(y2 - y3)",
-        "chamber": "0 < y1 < y2 < y3 = 1",
+        "chamber": "0 < y1 < y2 < y3 (projective, GL(1)-invariant at D = 24/5)",
+        "projective_weight_formula": "5*D/2 - 12",
+        "projective_weight_at_24_5": "0",
+        "general_D_reduction_claimed": false,
+        "gauge_invariance_verified_slices": [
+          "y3=1",
+          "y1=1",
+          "y2=1"
+        ],
         "I_MC_24_5_arb_25": "[19.06616752719002714870612 +/- 4.86e-24]",
         "I_MC_24_5_quad_err": "[1.5884066e-39 +/- 3.73e-47]",
         "q_e8_rung": "y2/(2*y1*y3)",
         "q_e0_rim": "1/(2*(y1 - y2))",
-        "expect_y2_over_y1_D": "2*(D - 5)/(D - 6)",
-        "expect_y2_over_y3_D": "(3*D - 14)/(2*(2*D - 9))",
-        "expect_1_over_y1_D": "8*(D - 5)**2/((D - 6)*(3*D - 16))",
-        "single_dot_res_e8_N_y3_D": "D/2 - 5/2",
-        "single_dot_res_e8_N_y1_D": "(D - 6)*(3*D - 14)/(8*(2*D - 9))",
-        "single_dot_res_e0_N_y3_D": "-2*(D - 5)**2/(3*D - 16)",
         "single_dot_res_e8_N_y3_at_24_5": "-1/10",
         "single_dot_res_e8_N_y1_at_24_5": "-1/10",
         "single_dot_res_e0_N_y3_at_24_5": "1/20",
-        "vanishes_at_D5_e8_y3": true,
-        "vanishes_at_D5_e0_y3": true
+        "general_D_slice_dependence_warning": {
+          "y3=1": {
+            "e8_y3": "D/2 - 5/2",
+            "e8_y1": "(D - 6)*(3*D - 14)/(8*(2*D - 9))",
+            "e0_y3": "-2*(D - 5)**2/(3*D - 16)"
+          },
+          "y1=1": {
+            "e8_y3": "(D - 6)*(3*D - 14)/(8*(2*D - 9))",
+            "e8_y1": "D/2 - 5/2",
+            "e0_y3": "3*D/8 - 7/4"
+          },
+          "y2=1": {
+            "e8_y3": "D/2 - 5/2",
+            "e8_y1": "D/2 - 5/2",
+            "e0_y3": "5/4 - D/4"
+          }
+        }
       },
       "nonzero_dB_dz_count": 12,
       "dB_dz0_n_terms": 2,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Adversarial tamper suite (38 tests) for PC-1686.
+"""Adversarial tamper suite (39 tests) for PC-1686.
 Each test copies/mutates a single mathematical, numerical, scope, audit, or manifest invariant
 in a temporary directory and verifies that the corresponding checker rejects it.
 """
@@ -99,7 +99,11 @@ def verify_t3(d):
     assert d["baikov_maximal_cuts"]["M8"]["nonzero_dB_dz_count"] == 12
     assert d["baikov_maximal_cuts"]["Q3"]["nonzero_dB_dz_count"] == 12
     assert d["baikov_maximal_cuts"]["M8"]["factorization_theorem"]["single_dot_res_e8_N_y3_at_24_5"] == "-1/10"
+    assert d["baikov_maximal_cuts"]["M8"]["factorization_theorem"]["single_dot_res_e8_N_y1_at_24_5"] == "-1/10"
     assert d["baikov_maximal_cuts"]["M8"]["factorization_theorem"]["single_dot_res_e0_N_y3_at_24_5"] == "1/20"
+    assert d["baikov_maximal_cuts"]["M8"]["factorization_theorem"]["general_D_reduction_claimed"] is False
+    assert d["baikov_maximal_cuts"]["M8"]["factorization_theorem"]["projective_weight_at_24_5"] == "0"
+    assert d["baikov_maximal_cuts"]["M8"]["factorization_theorem"]["gauge_invariance_verified_slices"] == ["y3=1", "y1=1", "y2=1"]
     assert d["SL5_D_independence"]["Dc6_checks"]["W13_Dc"] == "13/3"
     assert d["SL5_D_independence"]["O_ii_minus_O_jj_D_coeff"] == "0"
     assert d["arb_80dps_uv_values"]["sYM_6loop_1210_sum"] == 48
@@ -181,13 +185,14 @@ def main():
     results.append(run_expect_fail("T2_C10_bipartite", lambda: verify_t2(mut(t2, ["dnum2_V10_E15_cubic_Dc_13_3", "subclass_sums", "bipartite"], [4, 4]))))
     results.append(run_expect_fail("T2_undotted_scope", lambda: verify_t2(mut(t2, ["dnum1_V9_E14_Dc_13_3", "census_scope"], "complete_including_dotted"))))
 
-    # T3 tampers (6)
+    # T3 tampers (7)
     results.append(run_expect_fail("T3_BM8_poly", lambda: verify_t3(mut(t3, ["baikov_maximal_cuts", "M8", "B0_str"], "-2*y1**2*y2**2*y3"))))
     results.append(run_expect_fail("T3_BQ3_poly", lambda: verify_t3(mut(t3, ["baikov_maximal_cuts", "Q3", "B0_str"], "-2*y1*y2*y3"))))
     results.append(run_expect_fail("T3_M8_dB_count", lambda: verify_t3(mut(t3, ["baikov_maximal_cuts", "M8", "nonzero_dB_dz_count"], 11))))
     results.append(run_expect_fail("T3_M8_e8_res", lambda: verify_t3(mut(t3, ["baikov_maximal_cuts", "M8", "factorization_theorem", "single_dot_res_e8_N_y3_at_24_5"], "1/10"))))
     results.append(run_expect_fail("T3_M8_e0_res", lambda: verify_t3(mut(t3, ["baikov_maximal_cuts", "M8", "factorization_theorem", "single_dot_res_e0_N_y3_at_24_5"], "-1/20"))))
     results.append(run_expect_fail("T3_SL5_D_indep", lambda: verify_t3(mut(t3, ["SL5_D_independence", "O_ii_minus_O_jj_D_coeff"], "1"))))
+    results.append(run_expect_fail("T3_general_D_scope", lambda: verify_t3(mut(t3, ["baikov_maximal_cuts", "M8", "factorization_theorem", "general_D_reduction_claimed"], True))))
 
     # T4 tampers (4)
     results.append(run_expect_fail("T4_DT_seq", lambda: verify_t4(mut(t4, ["ladder_DT_leading_sequence_L1_to_L3"], [2, 4, 14]))))

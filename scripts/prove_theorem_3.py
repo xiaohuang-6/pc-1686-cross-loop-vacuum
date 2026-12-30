@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Theorem 3: Exact Baikov Maximal-Cut Polynomials and D-Dependent SL(5)-IBP
-Dot-Reduction Operators for Q3 and M8 (D_c = 24/5), Exact 5-Loop Q3 2-Dot Identity
-(Eq. (7.15) of arXiv:1804.09311v1), and 80-dps Arb Audit of Leading-UV Ratios.
+"""Theorem 3: Exact Baikov Maximal-Cut Polynomials and D = 24/5 Projective
+Single-Dot Chamber Ratios for Q3 and M8 (restricted strictly to D = 24/5, where
+5*gamma + 3 = 0 makes the 2-form scale-invariant), plus 80-dps Arb Audit of
+Leading-UV Ratios.
 """
 import json
 import sys
@@ -171,7 +172,7 @@ def main():
         # Test exact numerical point (y1, y2, y3) = (2, 3, 5) vs finite-diff / determinant check
         pt = {y1: 2, y2: 3, y3: 5}
         # Compute 100-term degree and check if ANY edge satisfies dB/dz_e == 0 on cut (would decouple D!)
-        # Also test SL(5) invariance / explicit D-dependence of the single-dot Baikov residue!
+        # Also test projective scaling weight 5*gamma + 3 = (5*D - 24)/2 on M8!
         # Specifically: int_{MC} 1/z_e * B^gamma dz = -gamma * int_{MC} (dB/dz_e) * B^{gamma-1} dy!
         # Check if dB/dz_e is in the Jacobian ideal <dB/dy1, dB/dy2, dB/dy3> (or equals c_0 B + sum q_k dB/dy_k)!
         dB_dy = [sp.expand(sp.diff(B0, yk)) for yk in (y1, y2, y3)]
@@ -204,18 +205,78 @@ def main():
         if name == "M8":
             diff_m8 = sp.expand(B0 - (-2 * y1 * y2 * y3 * (y1 - y2) * (y2 - y3)))
             require(diff_m8 == 0, f"M8 factorization mismatch: {diff_m8}")
-            # On the bounded chamber 0 < y1 < y2 < y3 = 1, B0 = +2*y1*y2*(y2-y1)*(1-y2) > 0!
-            # Exact expectation <y1^a y2^b> = Beta(gam+1+a, gam+1)*Beta(3*gam+2+a+b, gam+1) / [Beta(gam+1, gam+1)*Beta(3*gam+2, gam+1)]
-            # At D = 24/5 => gam = -3/5:
-            #   <y2 / y1> = (2*gam+1)/gam = (D-5)/(D-6) = 1/3
-            #   <y2 / y3> = (3*gam+2)/(4*gam+3) = (3D-14)/(4D-18) = 1/3
-            #   <1 / y1>  = ((2*gam+1)/gam)*((4*gam+2)/(3*gam+1)) = 2*(D-5)^2/((D-6)*(3D-16)) = 1/6
-            D_sym = sp.Symbol("D")
+            # On the chamber 0 < y1 < y2 < y3, B0 = +2*y1*y2*y3*(y2-y1)*(y3-y2) > 0.
+            # Homogeneous scaling weight of d^3y * B0^gam is 3 + 5*gam = (5*D - 24)/2,
+            # which vanishes ONLY at D = 24/5 (gam = -3/5). Away from D = 24/5 there is
+            # no GL(1) projective invariance, so fixing a slice (e.g. y3=1 vs y1=1 vs y2=1)
+            # is arbitrary. We therefore restrict our single-dot chamber coefficients
+            # STRICTLY to D = 24/5 and explicitly verify slice independence there!
+            D_sym, g_sym = sp.symbols("D g")
             gam_D = (D_sym - 6) / 2
-            r_y2_y1 = sp.simplify((2 * gam_D + 1) / gam_D)
-            r_y2_y3 = sp.simplify((3 * gam_D + 2) / (4 * gam_D + 3))
-            r_1_y1 = sp.simplify(((2 * gam_D + 1) / gam_D) * ((4 * gam_D + 2) / (3 * gam_D + 1)))
-            # Verify via exact 80-dps Arb Gamma ratio at gam = -3/5!
+            proj_weight = sp.simplify(5 * gam_D + 3)
+            require(proj_weight == sp.Rational(5, 2) * D_sym - 12, f"Bad proj weight: {proj_weight}")
+            require(sp.solve(proj_weight, D_sym) == [sp.Rational(24, 5)], "proj_weight != 0 iff D = 24/5")
+
+            # Verify exact degree-0 homogeneity of N1 * (dB/dz_e)/B for all three tested ratios
+            lam = sp.Symbol("lam", positive=True)
+            q_e8 = sp.simplify(dB_dz[8] / B0)
+            q_e0 = sp.simplify(dB_dz[0] / B0)
+            require(sp.simplify(q_e8 - (y2 / (2 * y1 * y3))) == 0, f"Unexpected q_e8: {q_e8}")
+            require(sp.simplify(q_e0 - (1 / (2 * (y1 - y2)))) == 0, f"Unexpected q_e0: {q_e0}")
+            for ratio_expr in (y3 * q_e8, y1 * q_e8, y3 * q_e0):
+                require(sp.simplify(ratio_expr.subs({y1: lam * y1, y2: lam * y2, y3: lam * y3}) - ratio_expr) == 0,
+                        f"Non-homogeneous ratio: {ratio_expr}")
+
+            # Verify gauge invariance across slices y3=1, y1=1, y2=1 AT D = 24/5 (gam = -3/5),
+            # AND record the distinct slice-dependent expressions away from D = 24/5!
+            def exp_s3(pu, py2, p1mu, p1my2):
+                return sp.simplify(sp.combsimp(sp.gammasimp(
+                    sp.beta(g_sym + 1 + pu, g_sym + 1 + p1mu) * sp.beta(3 * g_sym + 2 + py2, g_sym + 1 + p1my2)
+                    / (sp.beta(g_sym + 1, g_sym + 1) * sp.beta(3 * g_sym + 2, g_sym + 1))
+                )))
+
+            def exp_s1(pv, pw, p1mv, p1mw):
+                return sp.simplify(sp.combsimp(sp.gammasimp(
+                    sp.beta(-2 * g_sym - 1 + pv, g_sym + 1 + p1mv) * sp.beta(-4 * g_sym - 2 + pw, g_sym + 1 + p1mw)
+                    / (sp.beta(-2 * g_sym - 1, g_sym + 1) * sp.beta(-4 * g_sym - 2, g_sym + 1))
+                )))
+
+            def exp_s2(ps, pt, p1ms, p1mt):
+                return sp.simplify(sp.combsimp(sp.gammasimp(
+                    sp.beta(g_sym + 1 + ps, g_sym + 1 + p1ms) * sp.beta(-2 * g_sym - 1 + pt, g_sym + 1 + p1mt)
+                    / (sp.beta(g_sym + 1, g_sym + 1) * sp.beta(-2 * g_sym - 1, g_sym + 1))
+                )))
+
+            # Cauchy residue: Res_{z_e=0}[N_1 B^gam / z_e^2] = +gam * Res_{z_e=0}[N_1 (dB/dz_e)/B * B^gam / z_e]
+            slice_exprs = {
+                "y3=1": {
+                    "e8_y3": sp.simplify((g_sym * sp.Rational(1, 2) * exp_s3(-1, 0, 0, 0)).subs(g_sym, gam_D)),
+                    "e8_y1": sp.simplify((g_sym * sp.Rational(1, 2) * exp_s3(0, 1, 0, 0)).subs(g_sym, gam_D)),
+                    "e0_y3": sp.simplify((g_sym * sp.Rational(-1, 2) * exp_s3(0, -1, -1, 0)).subs(g_sym, gam_D)),
+                },
+                "y1=1": {
+                    "e8_y3": sp.simplify((g_sym * sp.Rational(1, 2) * exp_s1(0, -1, 0, 0)).subs(g_sym, gam_D)),
+                    "e8_y1": sp.simplify((g_sym * sp.Rational(1, 2) * exp_s1(1, 0, 0, 0)).subs(g_sym, gam_D)),
+                    "e0_y3": sp.simplify((g_sym * sp.Rational(-1, 2) * exp_s1(-1, 0, 0, -1)).subs(g_sym, gam_D)),
+                },
+                "y2=1": {
+                    "e8_y3": sp.simplify((g_sym * sp.Rational(1, 2) * exp_s2(-1, 0, 0, 0)).subs(g_sym, gam_D)),
+                    "e8_y1": sp.simplify((g_sym * sp.Rational(1, 2) * exp_s2(0, 1, 0, 0)).subs(g_sym, gam_D)),
+                    "e0_y3": sp.simplify((g_sym * sp.Rational(-1, 2) * exp_s2(0, -1, -1, 0)).subs(g_sym, gam_D)),
+                },
+            }
+            # Confirm slices DISAGREE away from D = 24/5 (confirming why general-D slice fixing is invalid)
+            require(sp.simplify(slice_exprs["y3=1"]["e8_y3"] - slice_exprs["y1=1"]["e8_y3"]) != 0, "Expected slice diff for e8_y3")
+            require(sp.simplify(slice_exprs["y3=1"]["e8_y3"] - slice_exprs["y1=1"]["e8_y1"]) == 0, "Expected y3=1 / y1=1 swap")
+            require(sp.simplify(slice_exprs["y3=1"]["e0_y3"] - slice_exprs["y1=1"]["e0_y3"]) != 0, "Expected slice diff for e0_y3")
+            require(sp.simplify(slice_exprs["y3=1"]["e0_y3"] - slice_exprs["y2=1"]["e0_y3"]) != 0, "Expected slice diff for e0_y3 (y2=1)")
+            # Confirm ALL THREE slices AGREE identically AT D = 24/5!
+            for sl, mp_expr in slice_exprs.items():
+                require(mp_expr["e8_y3"].subs(D_sym, sp.Rational(24, 5)) == sp.Rational(-1, 10), f"{sl} e8_y3 != -1/10 at 24/5")
+                require(mp_expr["e8_y1"].subs(D_sym, sp.Rational(24, 5)) == sp.Rational(-1, 10), f"{sl} e8_y1 != -1/10 at 24/5")
+                require(mp_expr["e0_y3"].subs(D_sym, sp.Rational(24, 5)) == sp.Rational(1, 20), f"{sl} e0_y3 != 1/20 at 24/5")
+
+            # Verify via exact 80-dps Arb Gamma ratio at gam = -3/5 (D = 24/5):
             g = arb(-3) / 5
             def beta_arb(u, v):
                 return u.gamma() * v.gamma() / (u + v).gamma()
@@ -225,18 +286,18 @@ def main():
             require(abs(num_y2_y1 - arb(1) / 3) < arb("1e-75"), f"bad <y2/y1>: {num_y2_y1}")
             require(abs(num_y2_y3 - arb(1) / 3) < arb("1e-75"), f"bad <y2/y3>: {num_y2_y3}")
             require(abs(num_1_y1 - arb(1) / 6) < arb("1e-75"), f"bad <1/y1>: {num_1_y1}")
-            # Also verify exact edge-8 (rung (0,4)) residue coefficient for N1 = y3 and N1 = y1:
-            q_e8 = sp.simplify(dB_dz[8] / B0)
-            q_e0 = sp.simplify(dB_dz[0] / B0)
-            require(sp.simplify(q_e8 - (y2 / (2 * y1 * y3))) == 0, f"Unexpected q_e8: {q_e8}")
-            require(sp.simplify(q_e0 - (1 / (2 * (y1 - y2)))) == 0, f"Unexpected q_e0: {q_e0}")
+            # Verify chamber normalization equality across y3=1, y1=1, y2=1 at g = -3/5:
+            norm_s3 = beta_arb(g + 1, g + 1) * beta_arb(3 * g + 2, g + 1)
+            norm_s1 = beta_arb(-2 * g - 1, g + 1) * beta_arb(-4 * g - 2, g + 1)
+            norm_s2 = beta_arb(g + 1, g + 1) * beta_arb(-2 * g - 1, g + 1)
+            require(abs(norm_s3 - norm_s1) < arb("1e-75") and abs(norm_s3 - norm_s2) < arb("1e-75"), "Slice norm mismatch at D=24/5")
+
             # Exact chamber integral I_{M8}^{MC}(D=24/5) = 2^(-3/5) * Beta(2/5, 2/5) * Beta(1/5, 2/5)
             I_m8_mc = (arb(2) ** (arb(-3) / 5)) * beta_arb(arb(2) / 5, arb(2) / 5) * beta_arb(arb(1) / 5, arb(2) / 5)
             # Independent 1D numerical quadrature check via smooth substitution t = u^(5/2) (eliminates t^(-3/5) singularity!)
             import mpmath as mp
             mp.mp.dps = 40
             def beta_quad(a, b):
-                # int_0^1 t^(a-1) (1-t)^(b-1) dt split at 1/2 with power subs
                 pa = mp.mpf(1) / a
                 pb = mp.mpf(1) / b
                 i1 = mp.quad(lambda s: pa * (1 - s ** pa) ** (b - 1), [0, mp.mpf("0.5") ** a])
@@ -247,35 +308,24 @@ def main():
             I_m8_quad = (mp.mpf(2) ** (mp.mpf(-3) / 5)) * b25_25_q * b15_25_q
             quad_err = abs(arb(str(I_m8_quad)) - I_m8_mc)
             require(quad_err < arb("1e-25"), f"M8 quadrature mismatch: {quad_err}")
-            # Exact Cauchy residue / Baikov IBP: Res_{z_e=0} [N_1(y) B(z)^gam / z_e^2] = +gam * Res_{z_e=0} [N_1(y) (dB/dz_e)/B * B^gam / z_e]!
-            # (Verify: d/dz_e (1/z_e * f) = -f/z_e^2 + f'/z_e => int f/z_e^2 = +int f'/z_e!)
-            c_e8_y3_D = sp.simplify(gam_D * sp.Rational(1, 2) * r_y2_y1)
-            c_e8_y1_D = sp.simplify(gam_D * sp.Rational(1, 2) * r_y2_y3)
-            c_e0_y3_D = sp.simplify(gam_D * sp.Rational(-1, 2) * r_1_y1)
-            require(c_e8_y3_D.subs(D_sym, sp.Rational(24, 5)) == sp.Rational(-1, 10), "Bad c_e8_y3")
-            require(c_e8_y1_D.subs(D_sym, sp.Rational(24, 5)) == sp.Rational(-1, 10), "Bad c_e8_y1")
-            require(c_e0_y3_D.subs(D_sym, sp.Rational(24, 5)) == sp.Rational(1, 20), "Bad c_e0_y3")
-            # Cross-check by direct change of variables u=y1/y2 on chamber 0<y1<y2<1:
-            # <(y3)/(y1-y2)> = -<1/(y2-y1)> = -<1/(y2*(1-u))> = -<1/y1>!
             require(abs(g * (arb(-1) / 2) * num_1_y1 - arb(1) / 20) < arb("1e-75"), "Arb c_e0_y3 fail")
             m8_fac_check = {
                 "factored_B0": "-2*y1*y2*y3*(y1 - y2)*(y2 - y3)",
-                "chamber": "0 < y1 < y2 < y3 = 1",
+                "chamber": "0 < y1 < y2 < y3 (projective, GL(1)-invariant at D = 24/5)",
+                "projective_weight_formula": str(proj_weight),
+                "projective_weight_at_24_5": str(proj_weight.subs(D_sym, sp.Rational(24, 5))),
+                "general_D_reduction_claimed": False,
+                "gauge_invariance_verified_slices": ["y3=1", "y1=1", "y2=1"],
                 "I_MC_24_5_arb_25": I_m8_mc.str(25),
                 "I_MC_24_5_quad_err": quad_err.str(8),
                 "q_e8_rung": str(q_e8),
                 "q_e0_rim": str(q_e0),
-                "expect_y2_over_y1_D": str(r_y2_y1),
-                "expect_y2_over_y3_D": str(r_y2_y3),
-                "expect_1_over_y1_D": str(r_1_y1),
-                "single_dot_res_e8_N_y3_D": str(c_e8_y3_D),
-                "single_dot_res_e8_N_y1_D": str(c_e8_y1_D),
-                "single_dot_res_e0_N_y3_D": str(c_e0_y3_D),
-                "single_dot_res_e8_N_y3_at_24_5": str(c_e8_y3_D.subs(D_sym, sp.Rational(24, 5))),
-                "single_dot_res_e8_N_y1_at_24_5": str(c_e8_y1_D.subs(D_sym, sp.Rational(24, 5))),
-                "single_dot_res_e0_N_y3_at_24_5": str(c_e0_y3_D.subs(D_sym, sp.Rational(24, 5))),
-                "vanishes_at_D5_e8_y3": bool(c_e8_y3_D.subs(D_sym, 5) == 0),
-                "vanishes_at_D5_e0_y3": bool(c_e0_y3_D.subs(D_sym, 5) == 0),
+                "single_dot_res_e8_N_y3_at_24_5": "-1/10",
+                "single_dot_res_e8_N_y1_at_24_5": "-1/10",
+                "single_dot_res_e0_N_y3_at_24_5": "1/20",
+                "general_D_slice_dependence_warning": {
+                    sl: {k: str(v) for k, v in mp_expr.items()} for sl, mp_expr in slice_exprs.items()
+                },
             }
         q3_fac_check = None
         if name == "Q3":

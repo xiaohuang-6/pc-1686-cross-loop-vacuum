@@ -9,7 +9,7 @@ Problem **PC-1686** asks whether the two empirical vacuum-integral patterns noti
 
 We explicitly credit accepted community submission **`#6208`** (`PCR-6208`, Xinyi Bai, 24 Dec 2026), which analyzed planar (leading-color) $\mathcal{N}=4$ sYM for $L \ge 7$ via $f$-graphs, proved basis-dependence of (i) and basis-class failure of (ii) at $L=7$, and enumerated 7 bridgeless scalar weighted-girth-$\ge 4$ graphs at 6-loop $\mathcal{N}=8$ SUGRA ($D_c=13/3$) noting none contains $M_8$.
 
-We address strictly **new**, complementary parts explicitly left open by `#6208` and the `PC-1686` card: all-loop combinatorics (Theorem 1), six-loop $\mathcal{N}=8$ SUGRA scalar census plus the undotted simple-graph strata at $d_{\mathrm{num}}=1,2$ and associated pure graph-counting projections (Theorems 2 & 5), exact Baikov maximal-cut factorization and $D$-dependent single-dot reduction for $Q_3$ and $M_8$ (Theorem 3), and exact $SU(N_c)$ color algebra plus primary-source audit incorporating Bargheer & Bekov (2026), *Phys. Rev. D* **114**, 045008 (`arXiv:2511.21807v3`, 22 Sep 2026) (Theorem 4 & Section 7).
+We address strictly **new**, complementary parts explicitly left open by `#6208` and the `PC-1686` card: all-loop combinatorics (Theorem 1), six-loop $\mathcal{N}=8$ SUGRA scalar census plus the undotted simple-graph strata at $d_{\mathrm{num}}=1,2$ and associated pure graph-counting projections (Theorems 2 & 5), exact Baikov maximal-cut factorization and $D=24/5$ projective single-dot chamber ratios for $Q_3$ and $M_8$ (Theorem 3), and exact $SU(N_c)$ color algebra plus primary-source audit incorporating Bargheer & Bekov (2026), *Phys. Rev. D* **114**, 045008 (`arXiv:2511.21807v3`, 22 Sep 2026) (Theorem 4 & Section 7).
 
 ---
 
@@ -68,7 +68,7 @@ Every surviving $Q_3$ or $M_8$ deletion places its two dots on **non-adjacent** 
 
 ---
 
-## 4. Theorem 3 — Exact Baikov Maximal-Cut Factorization of $Q_3$ and $M_8$ & $D$-Rational Single-Dot Reduction (`scripts/prove_theorem_3.py`)
+## 4. Theorem 3 — Exact Baikov Maximal-Cut Factorization of $Q_3$ and $M_8$ & $D=24/5$ Projective Single-Dot Chamber Ratios (`scripts/prove_theorem_3.py`)
 
 For both 5-loop $\mathcal{N}=8$ SUGRA master topologies ($V=8, E=12$, 3 ISPs $y_1, y_2, y_3$), we construct the exact $15 \times 15$ momentum-Gram transformation over $\mathbb{Q}$ and evaluate $B_0(y_1, y_2, y_3) = \det(\ell_i \cdot \ell_j)|_{z_1=\dots=z_{12}=0}$ and all 12 derivatives $\partial_{z_e} B|_{z=0}$ via Jacobi's formula:
 
@@ -79,15 +79,15 @@ For both 5-loop $\mathcal{N}=8$ SUGRA master topologies ($V=8, E=12$, 3 ISPs $y_
   $$B_{M_8}(y_1, y_2, y_3) = -2 y_1 y_2 y_3 (y_1 - y_2)(y_2 - y_3),$$
   4 terms, degree 5, $12/12$ nonzero $\partial_{z_e} B|_{z=0}$, **completely factored into 5 linear forms**.
 
-On the bounded positivity chamber $0 < y_1 < y_2 < y_3 = 1$, $B_{M_8}(y_1, y_2, 1) = 2 y_1 y_2 (y_2 - y_1)(1 - y_2) > 0$, yielding the exact closed-form Beta-function integral (with $\gamma = (D-6)/2 = -3/5$ at $D_c = 24/5$):
+On the positivity chamber $0 < y_1 < y_2 < y_3$, $B_{M_8}(y_1, y_2, y_3) = 2 y_1 y_2 y_3 (y_2 - y_1)(y_3 - y_2) > 0$. The homogeneous scaling weight of the measure-plus-integrand $d^3 y \, B_{M_8}(y)^\gamma$ (with $\gamma = (D-6)/2$) is $5\gamma + 3 = (5D - 24)/2$, which vanishes **if and only if** $D = 24/5$ ($\gamma = -3/5$). **Only at $D = 24/5$** is the chamber integral projectively $GL(1)$-invariant (yielding the same value on all three slices $y_3=1$, $y_1=1$, and $y_2=1$, verified identically in `prove_theorem_3.py`):
 
 $$\mathcal{I}_{M_8}^{\mathrm{MC}}\!\left(\tfrac{24}{5}\right) = 2^{-3/5}\,B\!\left(\tfrac{2}{5}, \tfrac{2}{5}\right) B\!\left(\tfrac{1}{5}, \tfrac{2}{5}\right) = 19.06616752719002714870612\ldots$$
 
-verified to $1.59\times 10^{-39}$ against smooth power-substituted 40-dps `mpmath.quad`. By Cauchy's residue theorem $\operatorname{Res}_{z_e=0}[N_1(y) B^\gamma / z_e^2] = +\gamma \operatorname{Res}_{z_e=0}[N_1(y)(\partial_{z_e} B / B) B^\gamma / z_e]$, single-dot degree-1 ISP numerators on $M_8$ yield exact non-constant rational functions of $D$:
-- Rung $e_8 = (0,4)$ with $q_{e_8} = y_2/(2 y_1 y_3)$: $N_1=y_3 \implies \frac{D-5}{2} = -\frac{1}{10}$ at $D=24/5$ (vanishes at $D=5$); $N_1=y_1 \implies \frac{(D-6)(3D-14)}{8(2D-9)} = -\frac{1}{10}$ at $D=24/5$.
-- Rim $e_0 = (0,1)$ with $q_{e_0} = 1/(2(y_1-y_2))$: $N_1=y_3 \implies -\frac{2(D-5)^2}{3D-16} = +\frac{1}{20}$ at $D=24/5$ (double zero at $D=5$, pole at $D=16/3$).
+verified to $1.59\times 10^{-39}$ against smooth power-substituted 40-dps `mpmath.quad`. By Cauchy's residue theorem $\operatorname{Res}_{z_e=0}[N_1(y) B^\gamma / z_e^2] = +\gamma \operatorname{Res}_{z_e=0}[N_1(y)(\partial_{z_e} B / B) B^\gamma / z_e]$, the three degree-0 integrands $N_1(y)(\partial_{z_e} B / B)$ give **projectively gauge-invariant** single-dot chamber ratios **at $D = 24/5$** (identical across $y_3=1$, $y_1=1$, and $y_2=1$):
+- Rung $e_8 = (0,4)$ with $q_{e_8} = y_2/(2 y_1 y_3)$: $N_1 = y_3 \implies -1/10$; $N_1 = y_1 \implies -1/10$.
+- Rim $e_0 = (0,1)$ with $q_{e_0} = 1/(2(y_1-y_2))$: $N_1 = y_3 \implies +1/20$.
 
-This quantifies the explicit $D$-dependence mechanism discussed qualitatively in Bern et al. (2018) Sec. VII.C. Traceless $SL(5)$ generators $\mathcal{O}_{ij}$ ($i \neq j$) and $\mathcal{O}_{ii}-\mathcal{O}_{jj}$ remain identically $D$-free, while the dilation condition fixes $D_c(5)=24/5, 26/5$ and $D_c(6)=13/3, 14/3, 5$.
+**Restriction to $D = 24/5$:** Away from $D = 24/5$, $5\gamma + 3 \neq 0$, so fixing a projective slice is arbitrary and yields incompatible functions of $D$ (e.g., setting $y_1 = 1$ swaps the $y_3 = 1$ expressions $(D-5)/2$ and $(D-6)(3D-14)/(8(2D-9))$ for $N_1 = y_3, y_1$ on $e_8$, and gives $(3D-14)/8$ instead of $-2(D-5)^2/(3D-16)$ for $N_1 = y_3$ on $e_0$, while $y_2=1$ gives $(D-5)/2, (D-5)/2, (5-D)/4$). We make **no** general-$D$ reduction claim and do not claim zeros at $D=5$ or poles at $D=16/3$. Traceless $SL(5)$ generators $\mathcal{O}_{ij}$ ($i \neq j$) and $\mathcal{O}_{ii}-\mathcal{O}_{jj}$ remain identically $D$-free, while the dilation condition fixes $D_c(5)=24/5, 26/5$ and $D_c(6)=13/3, 14/3, 5$.
 
 ---
 

@@ -60,6 +60,7 @@ assert t1["orbit_decomposition_Prop1a"]["C10_2_to_M8"]["sum_1_over_stab"] == "5/
 assert len(t1["orbit_decomposition_Prop1a"]["C10_2_to_M8"]["edge_orbits_G"]) == 3
 assert t2["dnum1_V9_E14_Dc_13_3"]["census_scope"] == "undotted_simple_graphs_only"
 assert t2["dnum2_V10_E15_cubic_Dc_13_3"]["census_scope"] == "undotted_simple_graphs_only"
+assert t3["baikov_maximal_cuts"]["M8"]["factorization_theorem"]["general_D_reduction_claimed"] is False
 assert t5["scope"]["physical_necessity_claimed"] is False
 assert int(get("L5_CUBIC_GIRTH4_COUNT")) == 2
 assert int(get("L6_V7_COUNT")) == 1
