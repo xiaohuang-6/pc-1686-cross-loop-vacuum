@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Theorem 2: Complete L=6 weighted-girth>=4 vacuum census across d_num=0,1,2
-at D_c=13/3 (W=13), plus comparison to D_c=14/3 (W=14) and D_c=5 (W=15),
-exact S_{6->5} matrices, exact exhaustive sign-vector classification for Pattern (i)+(ii),
-and exact canonical numerator-dressed maximal-cut projections.
+"""Theorem 2: L=6 weighted-girth>=4 vacuum census at D_c=13/3 (W=13):
+- Complete scalar sector (d_num=0, P=13): all 7 connected bridgeless wg>=4 multigraphs (delta>=3).
+- Undotted simple-graph strata ONLY for d_num=1 (V=9, E=14, 0 dots: 3 graphs) and
+  d_num=2 (V=10, E=15, 0 dots, cubic: 6 graphs). Dotted sectors at V<=8 (d_num=1,
+  e.g. Q3 + main diagonal with 1 dot) and V<=9 (d_num=2) are NOT enumerated here.
+- Exact S_{6->5}^{cubic} underlying-cubic graph-counting matrices and sign vectors
+  (pure graph-counting statements only; dots ignored, no IBP reduction).
 """
 import itertools
 import json
@@ -432,9 +435,34 @@ def main():
     # Verify explicitly: for V9[1] and V9[2], v4-incident edges give (Q3, M8) = ?
     v9_v4_check = {r["id"]: r["v4_edge_del"] for r in v9_records}
 
+    # Verify the explicit dotted d_num=1 counterexample (V=8, E=13, 1 dot, W=13, wg=4):
+    # Q3 plus a main diagonal (distance-3 pair in Q3) with one dotted edge (w=2).
+    diag_u, diag_v = next((u, v) for u, v in itertools.combinations(Q3.nodes(), 2) if nx.shortest_path_length(Q3, u, v) == 3)
+    Q3_diag_1dot = nx.MultiGraph()
+    Q3_diag_1dot.add_nodes_from(Q3.nodes())
+    for u, v in Q3.edges():
+        Q3_diag_1dot.add_edge(u, v, w=1)
+    Q3_diag_1dot.add_edge(diag_u, diag_v, w=2)
+    require(Q3_diag_1dot.number_of_nodes() == 8 and Q3_diag_1dot.number_of_edges() == 13, "Bad Q3+diag")
+    require(sum(d["w"] for _, _, d in Q3_diag_1dot.edges(data=True)) - 1 == 13, "Q3+diag 1-dot W != 13")
+    require(weighted_girth(Q3_diag_1dot) >= 4 and is_bridgeless(Q3_diag_1dot) and min(dict(Q3_diag_1dot.degree()).values()) >= 3, "Q3+diag failed admissibility")
+    # Also verify its underlying simple graph matches V8_E13_0dot_0
+    require(nx.is_isomorphic(nx.Graph(Q3_diag_1dot), g_v8_a[0]), "Q3+diag simple graph != V8_E13_0dot_0")
+
+    # Verify V<=5 and V>=9 exclusion for scalar d_num=0, P=13, wg>=4, delta>=3:
+    # For V<=5, E=V+5, excess P-E=8-V; simple triangle-free max is floor(V^2/4).
+    # Each extra parallel edge above floor(V^2/4) creates a 2-cycle requiring w1+w2>=4 (excess >=2 per parallel edge).
+    for v_ex in range(1, 6):
+        e_ex = v_ex + 5
+        excess_avail = 13 - e_ex
+        min_par = max(0, e_ex - (v_ex * v_ex) // 4)
+        require(min_par * 2 > excess_avail, f"V={v_ex} not excluded by Mantel excess bound")
+    require(9 + 5 > 13, "V>=9 has E>=14 > P=13")
+
     out = {
         "theorem": "T2_L6_SUGRA_census_and_cross_loop_obstructions",
         "scalar_P13_Dc_13_3": {
+            "census_scope": "complete_bridgeless_wg_ge_4_delta_ge_3",
             "total_bridgeless_wg4": len(scalar_records),
             "counts_by_V": {"V6": 3, "V7": 2, "V8": 2},
             "total_exact_Q3_hits": sum(r["contains_exact_Q3"] for r in scalar_records),
@@ -442,12 +470,26 @@ def main():
             "records": scalar_records,
         },
         "dnum1_V9_E14_Dc_13_3": {
+            "census_scope": "undotted_simple_graphs_only",
+            "omitted_dotted_sectors_note": "Excludes dotted d_num=1 sectors with V<=8 (e.g. V=8,E=13 with 1 dot; V=7,E=12 with 2 dots; V=6,E=11 with 3 dots).",
+            "omitted_dotted_example": {
+                "graph": "Q3 plus main diagonal with 1 dot (w=2) on the diagonal",
+                "V": 8, "E": 13, "P": 14, "d_num": 1, "W": 13,
+                "wg": weighted_girth(Q3_diag_1dot),
+                "bridgeless": is_bridgeless(Q3_diag_1dot),
+                "min_deg": min(dict(Q3_diag_1dot.degree()).values()),
+                "underlying_simple_matches": "V8_E13_0dot_0",
+            },
+            "S65_projection_scope": "pure_graph_counting_on_underlying_cubic_topology_only",
             "total_graphs": len(v9_records),
             "records": v9_records,
             "v4_edge_del_summary": v9_v4_check,
             "sign_vectors": v9_signs,
         },
         "dnum2_V10_E15_cubic_Dc_13_3": {
+            "census_scope": "undotted_simple_graphs_only",
+            "omitted_dotted_sectors_note": "Excludes dotted d_num=2 sectors with V<=9 (e.g. V=9,E=14 with 1 dot; V=8,E=13 with 2 dots; etc.).",
+            "S65_projection_scope": "pure_graph_counting_on_underlying_cubic_topology_only",
             "total_graphs": len(c10_records),
             "all_three_edge_connected": all(r["three_edge_conn"] for r in c10_records),
             "sum_Nadd_Q3": 42,

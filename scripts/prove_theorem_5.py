@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
-"""Theorem 5: Joint S_{6->5}^{cubic} and S_{6->4}^{cubic} Combinatorial Farkas No-Go
-Theorems for pure V=10 (C10, d_num=2) and pure V=9 (V9, d_num=1) 6-loop girth>=4
-vacuum bases, exact 2-dot orbit bijection on Q3 and M8, and mixed C10+V9 survivors.
+"""Theorem 5: Pure Graph-Counting Joint S_{6->5}^{cubic} and S_{6->4}^{cubic} Farkas
+No-Go Statements on the UNDOTTED SIMPLE-GRAPH strata C10 (V=10, E=15, 0 dots, d_num=2),
+V9 (V=9, E=14, 0 dots, d_num=1), and V8 (V=8, E=13, 0 dots, d_num=0), exact 2-dot orbit
+bijection on Q3 and M8, and two-block positive restoration.
 
-Note on scope: S_{6->5}^{cubic} and S_{6->4}^{cubic} project onto the underlying
-simple cubic 5-loop ({Q3, M8}) and 4-loop ({prism, K3,3}) topologies modulo dots,
-triangles, and IBP reductions (which remain open for a full D_c=13/3 amplitude).
+Explicit scope:
+1. Covers ONLY the undotted simple-graph strata (dotted d_num=1,2 sectors at V<=8, V<=9
+   are NOT included).
+2. Pure graph-counting statements ONLY: dots created by deletion are ignored, ALL C(E,2)
+   two-edge deletions are included in S_{6->4}^{cubic}, and NO IBP reduction is performed.
+   Contrast with Bern et al. (2018) Sec. VII, which keeps only deletions of the most-dotted
+   propagators and states that consistency holds after IBP reduction. We do NOT claim these
+   projections are necessary conditions for patterns (i)/(ii) of the physical amplitude.
 """
 import itertools
 import json
@@ -242,6 +248,13 @@ def main():
 
     out = {
         "theorem": "T5_joint_6to5_6to4_Farkas_nogo_and_2dot_bijection",
+        "scope": {
+            "strata": "undotted_simple_graphs_only",
+            "omitted_sectors": "dotted d_num=1 sectors (V<=8) and dotted d_num=2 sectors (V<=9)",
+            "projection": "pure_graph_counting_only",
+            "physical_necessity_claimed": False,
+            "note": "Dots ignored, all C(E,2) two-edge deletions included, no IBP reduction. Bern et al. (2018) Sec. VII keeps only deletions of the most-dotted propagators and evaluates consistency after IBP reduction.",
+        },
         "C10_table": [{k: (str(v) if isinstance(v, Fraction) else v) for k, v in r.items()} for r in c10_rows],
         "V9_table": [{k: (str(v) if isinstance(v, Fraction) else v) for k, v in r.items()} for r in v9_rows],
         "pure_C10_Farkas_certificate": {

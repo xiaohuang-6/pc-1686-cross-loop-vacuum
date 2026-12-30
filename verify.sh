@@ -51,10 +51,16 @@ def get(key):
     assert m, f"Missing {key} in C++ output"
     return m.group(1)
 
+t1 = json.load(open("data/results_t1.json"))
 t2 = json.load(open("data/results_t2.json"))
 t3 = json.load(open("data/results_t3.json"))
 t5 = json.load(open("data/results_t5.json"))
 
+assert t1["orbit_decomposition_Prop1a"]["C10_2_to_M8"]["sum_1_over_stab"] == "5/4"
+assert len(t1["orbit_decomposition_Prop1a"]["C10_2_to_M8"]["edge_orbits_G"]) == 3
+assert t2["dnum1_V9_E14_Dc_13_3"]["census_scope"] == "undotted_simple_graphs_only"
+assert t2["dnum2_V10_E15_cubic_Dc_13_3"]["census_scope"] == "undotted_simple_graphs_only"
+assert t5["scope"]["physical_necessity_claimed"] is False
 assert int(get("L5_CUBIC_GIRTH4_COUNT")) == 2
 assert int(get("L6_V7_COUNT")) == 1
 assert int(get("L6_V8_E13_COUNT")) == 2

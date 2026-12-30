@@ -12,7 +12,9 @@
       "8": 117,
       "9": 168,
       "10": 228
-    }
+    },
+    "orbit_sum_identity_verified": true,
+    "proposition_1b_scope": "pure_graph_counting_statement_only"
   },
   "automorphism_orders": {
     "V2a": 4,
@@ -100,6 +102,151 @@
     "V4c": {
       "Q3": 0,
       "M8": 1
+    }
+  },
+  "orbit_decomposition_Prop1a": {
+    "C10_2_to_M8": {
+      "aut_G": 4,
+      "aut_H": 16,
+      "m_G_H": 5,
+      "N_add_H_to_G": 20,
+      "edge_orbits_G": [
+        {
+          "size": 1,
+          "stab_G_e": 4,
+          "ratio": "1/4"
+        },
+        {
+          "size": 2,
+          "stab_G_e": 2,
+          "ratio": "1/2"
+        },
+        {
+          "size": 2,
+          "stab_G_e": 2,
+          "ratio": "1/2"
+        }
+      ],
+      "pair_orbits_H": [
+        {
+          "size": 4,
+          "stab_H_pair": 4,
+          "ratio": "1/4"
+        },
+        {
+          "size": 8,
+          "stab_H_pair": 2,
+          "ratio": "1/2"
+        },
+        {
+          "size": 8,
+          "stab_H_pair": 2,
+          "ratio": "1/2"
+        }
+      ],
+      "m_over_autG": "5/4",
+      "sum_1_over_stab": "5/4",
+      "Nadd_over_autH": "5/4",
+      "single_term_equality_holds": false
+    },
+    "C10_2_to_Q3": {
+      "aut_G": 4,
+      "aut_H": 48,
+      "m_G_H": 2,
+      "N_add_H_to_G": 24,
+      "edge_orbits_G": [
+        {
+          "size": 2,
+          "stab_G_e": 2,
+          "ratio": "1/2"
+        }
+      ],
+      "pair_orbits_H": [
+        {
+          "size": 24,
+          "stab_H_pair": 2,
+          "ratio": "1/2"
+        }
+      ],
+      "m_over_autG": "1/2",
+      "sum_1_over_stab": "1/2",
+      "Nadd_over_autH": "1/2",
+      "single_term_equality_holds": true
+    },
+    "C10_4_to_M8": {
+      "aut_G": 8,
+      "aut_H": 16,
+      "m_G_H": 8,
+      "N_add_H_to_G": 16,
+      "edge_orbits_G": [
+        {
+          "size": 8,
+          "stab_G_e": 1,
+          "ratio": "1"
+        }
+      ],
+      "pair_orbits_H": [
+        {
+          "size": 16,
+          "stab_H_pair": 1,
+          "ratio": "1"
+        }
+      ],
+      "m_over_autG": "1",
+      "sum_1_over_stab": "1",
+      "Nadd_over_autH": "1",
+      "single_term_equality_holds": true
+    },
+    "Q3_to_V4a": {
+      "aut_G": 48,
+      "aut_H": 4,
+      "m_G_H": 12,
+      "N_add_H_to_G": 1,
+      "edge_orbits_G": [
+        {
+          "size": 12,
+          "stab_G_e": 4,
+          "ratio": "1/4"
+        }
+      ],
+      "m_over_autG": "1/4",
+      "sum_1_over_stab": "1/4",
+      "Nadd_over_autH": "1/4",
+      "single_term_equality_holds": true
+    },
+    "M8_to_V4b": {
+      "aut_G": 16,
+      "aut_H": 2,
+      "m_G_H": 8,
+      "N_add_H_to_G": 1,
+      "edge_orbits_G": [
+        {
+          "size": 8,
+          "stab_G_e": 2,
+          "ratio": "1/2"
+        }
+      ],
+      "m_over_autG": "1/2",
+      "sum_1_over_stab": "1/2",
+      "Nadd_over_autH": "1/2",
+      "single_term_equality_holds": true
+    },
+    "M8_to_V4c": {
+      "aut_G": 16,
+      "aut_H": 4,
+      "m_G_H": 4,
+      "N_add_H_to_G": 1,
+      "edge_orbits_G": [
+        {
+          "size": 4,
+          "stab_G_e": 4,
+          "ratio": "1/4"
+        }
+      ],
+      "m_over_autG": "1/4",
+      "sum_1_over_stab": "1/4",
+      "Nadd_over_autH": "1/4",
+      "single_term_equality_holds": true
     }
   },
   "sum_rule_L4_cubic_nonadj_check": {

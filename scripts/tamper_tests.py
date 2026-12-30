@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Adversarial tamper suite (34 tests) for PC-1686.
-Each test copies/mutates a single mathematical, numerical, audit, or manifest invariant
+"""Adversarial tamper suite (38 tests) for PC-1686.
+Each test copies/mutates a single mathematical, numerical, scope, audit, or manifest invariant
 in a temporary directory and verifies that the corresponding checker rejects it.
 """
 import copy
@@ -56,8 +56,16 @@ def verify_t1(d):
     assert d["N_add_L4_to_L5_SUGRA"]["V4a"]["Q3"] == 1
     assert d["N_add_L4_to_L5_SUGRA"]["V4b"]["M8"] == 1
     assert d["N_add_L4_to_L5_SUGRA"]["V4c"]["M8"] == 1
-    # Verify exact Orbit-Stabilizer relation for Q3 -> V4a
+    # Verify exact Orbit-Stabilizer relation for Q3 -> V4a (single orbit)
     assert Fraction(d["transition_matrices"]["SUGRA_5_to_4"]["Q3"]["V4a"], d["automorphism_orders"]["Q3"]) == Fraction(d["N_add_L4_to_L5_SUGRA"]["V4a"]["Q3"], d["automorphism_orders"]["V4a"])
+    # Verify exact multi-orbit Orbit-Stabilizer sum rule for C10_2 -> M8 (3 edge orbits!)
+    od = d["orbit_decomposition_Prop1a"]["C10_2_to_M8"]
+    assert len(od["edge_orbits_G"]) == 3
+    assert len(od["pair_orbits_H"]) == 3
+    assert od["single_term_equality_holds"] is False
+    sum_inv = sum(Fraction(1, o["stab_G_e"]) for o in od["edge_orbits_G"])
+    assert sum_inv == Fraction(od["sum_1_over_stab"]) == Fraction(od["m_G_H"], od["aut_G"]) == Fraction(od["N_add_H_to_G"], od["aut_H"]) == Fraction(5, 4)
+    assert d["symbolic_proof"]["proposition_1b_scope"] == "pure_graph_counting_statement_only"
     # Verify exact L=2 D=7 ratio against 80-dps Arb
     p331 = (arb(1)/2).gamma()**2 * (arb(5)/2).gamma() / (arb(3).gamma()**2 * arb(1).gamma() * (arb(7)/2).gamma())
     p322 = (arb(1)/2).gamma() * (arb(3)/2).gamma()**2 / (arb(3).gamma() * arb(2).gamma()**2 * (arb(7)/2).gamma())
@@ -65,10 +73,13 @@ def verify_t1(d):
 
 
 def verify_t2(d):
+    assert d["scalar_P13_Dc_13_3"]["census_scope"] == "complete_bridgeless_wg_ge_4_delta_ge_3"
     assert d["scalar_P13_Dc_13_3"]["total_bridgeless_wg4"] == 7
     assert d["scalar_P13_Dc_13_3"]["total_exact_Q3_hits"] == 1
     assert d["scalar_P13_Dc_13_3"]["total_exact_M8_hits"] == 0
+    assert d["dnum1_V9_E14_Dc_13_3"]["census_scope"] == "undotted_simple_graphs_only"
     assert d["dnum1_V9_E14_Dc_13_3"]["total_graphs"] == 3
+    assert d["dnum2_V10_E15_cubic_Dc_13_3"]["census_scope"] == "undotted_simple_graphs_only"
     assert d["dnum2_V10_E15_cubic_Dc_13_3"]["total_graphs"] == 6
     assert d["dnum2_V10_E15_cubic_Dc_13_3"]["sum_Nadd_Q3"] == 42
     assert d["dnum2_V10_E15_cubic_Dc_13_3"]["sum_Nadd_M8"] == 42
@@ -104,6 +115,9 @@ def verify_t4(d):
 
 
 def verify_t5(d):
+    assert d["scope"]["strata"] == "undotted_simple_graphs_only"
+    assert d["scope"]["projection"] == "pure_graph_counting_only"
+    assert d["scope"]["physical_necessity_claimed"] is False
     assert d["pure_C10_Farkas_certificate"]["pr_minus_3k3"] == [0, 50, 7, 10, 0, 15]
     assert d["pure_C10_Farkas_certificate"]["joint_pm10_sign_vectors_out_of_729"] == 0
     assert d["pure_V9_Farkas_certificate"]["pr_minus_3k3"] == [-4, -1, -2]
@@ -148,21 +162,24 @@ def main():
         cur[path[-1]] = val
         return c
 
-    # T1 tampers (6)
+    # T1 tampers (8)
     results.append(run_expect_fail("T1_lambda_L6", lambda: verify_t1(mut(t1, ["symbolic_proof", "lambda_values_L4_to_L10", "6"], 40))))
     results.append(run_expect_fail("T1_aut_Q3", lambda: verify_t1(mut(t1, ["automorphism_orders", "Q3"], 24))))
     results.append(run_expect_fail("T1_aut_M8", lambda: verify_t1(mut(t1, ["automorphism_orders", "M8"], 8))))
     results.append(run_expect_fail("T1_OS_ratio", lambda: verify_t1(mut(t1, ["N_add_L4_to_L5_SUGRA", "V4a", "Q3"], 2))))
     results.append(run_expect_fail("T1_L2_ratio", lambda: verify_t1(mut(t1, ["L2_D7_exact_poles", "ratio_V322_over_V331"], "1/2"))))
     results.append(run_expect_fail("T1_L4to3_lam", lambda: verify_t1(mut(t1, ["proportionality_lambda", "both_4_to_3"], "4"))))
+    results.append(run_expect_fail("T1_Prop1a_multi_orbit_single_term", lambda: verify_t1(mut(t1, ["orbit_decomposition_Prop1a", "C10_2_to_M8", "sum_1_over_stab"], "1/4"))))
+    results.append(run_expect_fail("T1_Prop1a_orbit_count", lambda: verify_t1(mut(t1, ["orbit_decomposition_Prop1a", "C10_2_to_M8", "edge_orbits_G"], [{"size": 5, "stab_G_e": 4, "ratio": "5/4"}]))))
 
-    # T2 tampers (6)
+    # T2 tampers (7)
     results.append(run_expect_fail("T2_scalar_count", lambda: verify_t2(mut(t2, ["scalar_P13_Dc_13_3", "total_bridgeless_wg4"], 6))))
     results.append(run_expect_fail("T2_scalar_Q3_hit", lambda: verify_t2(mut(t2, ["scalar_P13_Dc_13_3", "total_exact_Q3_hits"], 0))))
     results.append(run_expect_fail("T2_scalar_M8_hit", lambda: verify_t2(mut(t2, ["scalar_P13_Dc_13_3", "total_exact_M8_hits"], 1))))
     results.append(run_expect_fail("T2_V9_count", lambda: verify_t2(mut(t2, ["dnum1_V9_E14_Dc_13_3", "total_graphs"], 2))))
     results.append(run_expect_fail("T2_C10_sum_Q3", lambda: verify_t2(mut(t2, ["dnum2_V10_E15_cubic_Dc_13_3", "sum_Nadd_Q3"], 40))))
     results.append(run_expect_fail("T2_C10_bipartite", lambda: verify_t2(mut(t2, ["dnum2_V10_E15_cubic_Dc_13_3", "subclass_sums", "bipartite"], [4, 4]))))
+    results.append(run_expect_fail("T2_undotted_scope", lambda: verify_t2(mut(t2, ["dnum1_V9_E14_Dc_13_3", "census_scope"], "complete_including_dotted"))))
 
     # T3 tampers (6)
     results.append(run_expect_fail("T3_BM8_poly", lambda: verify_t3(mut(t3, ["baikov_maximal_cuts", "M8", "B0_str"], "-2*y1**2*y2**2*y3"))))
@@ -178,12 +195,13 @@ def main():
     results.append(run_expect_fail("T4_box_ST", lambda: verify_t4(mut(t4, ["exact_color_factors", "box_L1", "(1, 2, 3, 4)"], {"1": 2}))))
     results.append(run_expect_fail("T4_P2_DT", lambda: verify_t4(mut(t4, ["exact_color_factors", "P2_L2", "((1, 2), (3, 4))"], {"1": 4}))))
 
-    # T5 tampers (5)
+    # T5 tampers (6)
     results.append(run_expect_fail("T5_C10_Farkas", lambda: verify_t5(mut(t5, ["pure_C10_Farkas_certificate", "pr_minus_3k3"], [0, 50, -1, 10, 0, 15]))))
     results.append(run_expect_fail("T5_V9_Farkas", lambda: verify_t5(mut(t5, ["pure_V9_Farkas_certificate", "pr_minus_3k3"], [-4, 1, -2]))))
     results.append(run_expect_fail("T5_mixed_zero", lambda: verify_t5(mut(t5, ["mixed_C10_V9_pm1_any_sign_count"], 1))))
     results.append(run_expect_fail("T5_alpha_23", lambda: verify_t5(mut(t5, ["two_block_positive_restoration", "C10_2_3", "alpha"], "2"))))
     results.append(run_expect_fail("T5_orbit_bijection", lambda: verify_t5(mut(t5, ["Q3_M8_2dot_orbit_bijection"], {"only_one": "C10_5"}))))
+    results.append(run_expect_fail("T5_graph_counting_scope", lambda: verify_t5(mut(t5, ["scope", "physical_necessity_claimed"], True))))
 
     # Audit tampers (2)
     results.append(run_expect_fail("AUD_flag_flip", lambda: verify_audit(mut(aud, ["checked_by_calculation", 4, "flagged"], False))))

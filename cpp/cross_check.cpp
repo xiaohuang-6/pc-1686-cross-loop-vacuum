@@ -2,8 +2,8 @@
 // - Exact enumeration of connected bridgeless girth>=4 vacuum graphs at L=5 (V=8,E=12)
 //   and L=6 (V=8,E=13; V=9,E=14; V=10,E=15 cubic)
 // - Exact automorphism group orders |Aut(G)|
-// - Exact L=6 -> L=5 edge-deletion / smoothing transition matrices onto {Q3, M8}
-// - Exact exhaustive sign-vector search sigma_G in {-1, 0, +1} for Pattern (i)+(ii)
+// - Exact L=6 -> L=5 edge-deletion / smoothing graph-counting matrices onto {Q3, M8} (undotted simple graphs)
+// - Exact exhaustive sign-vector search sigma_G in {-1, 0, +1} (graph-counting projection only)
 // - Exact L=2 D=7 sunset pole ratios and 1804.09311 / 1207.6666 / 2511.21807 numerical cross-checks
 //
 // Build: g++ -std=c++17 -O2 -Wall -Wextra -Werror -o cross_check cross_check.cpp

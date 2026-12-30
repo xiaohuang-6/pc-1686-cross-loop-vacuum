@@ -1,5 +1,12 @@
 {
   "theorem": "T5_joint_6to5_6to4_Farkas_nogo_and_2dot_bijection",
+  "scope": {
+    "strata": "undotted_simple_graphs_only",
+    "omitted_sectors": "dotted d_num=1 sectors (V<=8) and dotted d_num=2 sectors (V<=9)",
+    "projection": "pure_graph_counting_only",
+    "physical_necessity_claimed": false,
+    "note": "Dots ignored, all C(E,2) two-edge deletions included, no IBP reduction. Bern et al. (2018) Sec. VII keeps only deletions of the most-dotted propagators and evaluates consistency after IBP reduction."
+  },
   "C10_table": [
     {
       "id": "C10_0",

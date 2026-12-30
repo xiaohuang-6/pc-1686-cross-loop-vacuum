@@ -1,6 +1,7 @@
 {
   "theorem": "T2_L6_SUGRA_census_and_cross_loop_obstructions",
   "scalar_P13_Dc_13_3": {
+    "census_scope": "complete_bridgeless_wg_ge_4_delta_ge_3",
     "total_bridgeless_wg4": 7,
     "counts_by_V": {
       "V6": 3,
@@ -585,6 +586,21 @@
     ]
   },
   "dnum1_V9_E14_Dc_13_3": {
+    "census_scope": "undotted_simple_graphs_only",
+    "omitted_dotted_sectors_note": "Excludes dotted d_num=1 sectors with V<=8 (e.g. V=8,E=13 with 1 dot; V=7,E=12 with 2 dots; V=6,E=11 with 3 dots).",
+    "omitted_dotted_example": {
+      "graph": "Q3 plus main diagonal with 1 dot (w=2) on the diagonal",
+      "V": 8,
+      "E": 13,
+      "P": 14,
+      "d_num": 1,
+      "W": 13,
+      "wg": 4,
+      "bridgeless": true,
+      "min_deg": 3,
+      "underlying_simple_matches": "V8_E13_0dot_0"
+    },
+    "S65_projection_scope": "pure_graph_counting_on_underlying_cubic_topology_only",
     "total_graphs": 3,
     "records": [
       {
@@ -899,6 +915,9 @@
     }
   },
   "dnum2_V10_E15_cubic_Dc_13_3": {
+    "census_scope": "undotted_simple_graphs_only",
+    "omitted_dotted_sectors_note": "Excludes dotted d_num=2 sectors with V<=9 (e.g. V=9,E=14 with 1 dot; V=8,E=13 with 2 dots; etc.).",
+    "S65_projection_scope": "pure_graph_counting_on_underlying_cubic_topology_only",
     "total_graphs": 6,
     "all_three_edge_connected": true,
     "sum_Nadd_Q3": 42,

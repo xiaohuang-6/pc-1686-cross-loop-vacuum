@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Theorem 1: Exact All-L Orbit-Stabilizer Cross-Loop Identity, Universal Cubic
-Girth>=4 Sum Rule, and Exact L=2 D=7 Sunset Poles (SymPy + NetworkX + 80-dps Arb).
+"""Theorem 1: Exact All-L Orbit-Stabilizer Cross-Loop Identity (sum over edge orbits),
+Universal Cubic Girth>=4 Graph-Counting Sum Rule, and Exact L=2 D=7 Sunset Poles
+(SymPy + NetworkX + 80-dps Arb).
 """
 import json
 import sys
@@ -168,21 +169,25 @@ def sym_orbit_stabilizer_proof():
     # Note: for L=4, H = K_4 (E=6, V=4): C(6,2) - 4*3 = 15 - 12 = 3 (the 3 perfect matchings!)
     # For L=5, H = prism (E=9, V=6) or K_{3,3}: C(9,2) - 6*3 = 36 - 18 = 18!
     # For L=6, H = Q_3 or M_8 (E=12, V=8): C(12,2) - 8*3 = 66 - 24 = 42!
-    # Note also: for an L-loop graph G with E_G = 3*(L-1) edges, double-counting pairs (H, {e1, e2}) <-> (G, e):
-    #   sum_{G in F_L} m(G, H) / |Aut(G)| = N_add(H -> G) / |Aut(H)|
-    # Symbolic check of double-counting:
-    autG, autH, mGH, autGe = sp.symbols("autG autH mGH autGe", positive=True)
-    # Orbit-stabilizer: |orbit of e in G| = m(G, H) = autG / autGe;
-    # |orbit of {e1, e2} in H| = N_add(H -> G) = autH / autGe.
-    # Therefore m(G, H) / autG == 1 / autGe == N_add(H -> G) / autH!
-    lhs = (autG / autGe) / autG
-    rhs = (autH / autGe) / autH
-    require(sp.simplify(lhs - rhs) == 0, "Orbit-stabilizer identity failed")
+    # Symbolic check of double-counting summed over distinct edge orbits a = 1..r
+    # (illustrated with r = 3 distinct orbits, matching C10_2 -> M8):
+    #   |O_a| = autG / st_a,  |\tilde O_a| = autH / st_a
+    #   m(G, H) / autG = (sum_a |O_a|) / autG = sum_a (1 / st_a) = (sum_a |\tilde O_a|) / autH = N_add(H -> G) / autH
+    autG, autH, st1, st2, st3 = sp.symbols("autG autH st1 st2 st3", positive=True)
+    mGH = autG / st1 + autG / st2 + autG / st3
+    nadd = autH / st1 + autH / st2 + autH / st3
+    sum_inv = 1 / st1 + 1 / st2 + 1 / st3
+    require(sp.simplify(mGH / autG - sum_inv) == 0, "Orbit-sum LHS identity failed")
+    require(sp.simplify(nadd / autH - sum_inv) == 0, "Orbit-sum RHS identity failed")
+    # Also verify that the single-term expression m(G, H) / autG == 1 / st1 FAILS for r > 1:
+    require(sp.simplify(mGH / autG - 1 / st1) != 0, "Expected multi-orbit mismatch against single term")
     return {
         "V_formula": str(V),
         "E_formula": str(E),
         "lambda_L_formula": str(lam),
         "lambda_values_L4_to_L10": vals,
+        "orbit_sum_identity_verified": True,
+        "proposition_1b_scope": "pure_graph_counting_statement_only",
     }
 
 
@@ -374,6 +379,158 @@ def main():
             "N_add_to_M8": na_m8,
         }
 
+    # Exact orbit-by-orbit verification of Proposition 1a (including multi-orbit C10_2 -> M8!)
+    def smooth_del_idx(MH_in, drop_idx):
+        T = nx.MultiGraph()
+        T.add_nodes_from(MH_in.nodes())
+        for i, (u, v, k, d) in enumerate(MH_in.edges(keys=True, data=True)):
+            if i != drop_idx:
+                T.add_edge(u, v, w=d["w"])
+        while True:
+            hit = next((x for x in T.nodes() if T.degree(x) == 2), None)
+            if hit is None:
+                break
+            inc = list(T.edges(hit, keys=True, data=True))
+            if len(inc) != 2:
+                break
+            (a1, b1, k1, d1), (a2, b2, k2, d2) = inc
+            v1 = b1 if a1 == hit else a1
+            v2 = b2 if a2 == hit else a2
+            T.remove_node(hit)
+            T.add_edge(v1, v2, w=d1["w"] + d2["w"])
+        return T
+
+    def analyze_edge_orbits(G_multi, H_target_bip, match_underlying_simple=False):
+        nm = lambda a, b: a["color"] == b["color"]
+        BG = to_bipartite_incidence(G_multi)
+        auts_G = list(isomorphism.GraphMatcher(BG, BG, node_match=nm).isomorphisms_iter())
+        autG = len(auts_G)
+        seen = set()
+        orbits = []
+        H_simple = nx.Graph()
+        if match_underlying_simple:
+            for node, nd in H_target_bip.nodes(data=True):
+                if node[0] == "e":
+                    nbrs = [v[1] for v in H_target_bip.neighbors(node)]
+                    H_simple.add_edge(nbrs[0], nbrs[1])
+        for i in range(G_multi.number_of_edges()):
+            en = ("e", i)
+            if en in seen:
+                continue
+            orb = {phi[en] for phi in auts_G}
+            stab = sum(1 for phi in auts_G if phi[en] == en)
+            require(len(orb) * stab == autG, "Orbit-Stabilizer failure on G")
+            seen |= orb
+            T = smooth_del_idx(G_multi, i)
+            if match_underlying_simple:
+                ST = nx.Graph(T)
+                hit = (
+                    T.number_of_nodes() == H_simple.number_of_nodes()
+                    and T.number_of_edges() == H_simple.number_of_edges()
+                    and ST.number_of_edges() == H_simple.number_of_edges()
+                    and nx.is_isomorphic(ST, H_simple)
+                )
+            else:
+                hit = nx.is_isomorphic(to_bipartite_incidence(T), H_target_bip, node_match=nm)
+            if hit:
+                orbits.append({"size": len(orb), "stab_G_e": stab, "ratio": str(Fraction(len(orb), autG))})
+        orbits.sort(key=lambda x: (x["size"], x["stab_G_e"]))
+        return autG, orbits
+
+    def analyze_nonadj_pair_orbits(H_cubic, G_target_bip):
+        nm = lambda a, b: a["color"] == b["color"]
+        BH = to_bipartite_incidence(H_cubic)
+        auts_H = list(isomorphism.GraphMatcher(BH, BH, node_match=nm).isomorphisms_iter())
+        autH = len(auts_H)
+        es = list(H_cubic.edges(data=True))
+        seen = set()
+        orbits = []
+        for i in range(len(es)):
+            for j in range(i + 1, len(es)):
+                if {es[i][0], es[i][1]} & {es[j][0], es[j][1]}:
+                    continue
+                if (i, j) in seen:
+                    continue
+                p_orb = {tuple(sorted((int(phi[("e", i)][1]), int(phi[("e", j)][1])))) for phi in auts_H}
+                p_stab = sum(1 for phi in auts_H if tuple(sorted((int(phi[("e", i)][1]), int(phi[("e", j)][1])))) == (i, j))
+                require(len(p_orb) * p_stab == autH, "Orbit-Stabilizer failure on H pairs")
+                seen |= p_orb
+                T = nx.MultiGraph()
+                T.add_nodes_from(H_cubic.nodes())
+                for idx, (u, v, d) in enumerate(es):
+                    if idx not in (i, j):
+                        T.add_edge(u, v, w=1)
+                u1, v1, _ = es[i]; u2, v2, _ = es[j]
+                T.add_edge(u1, ("sub", 1), w=1); T.add_edge(("sub", 1), v1, w=1)
+                T.add_edge(u2, ("sub", 2), w=1); T.add_edge(("sub", 2), v2, w=1)
+                T.add_edge(("sub", 1), ("sub", 2), w=1)
+                if nx.is_isomorphic(to_bipartite_incidence(T), G_target_bip, node_match=nm):
+                    orbits.append({"size": len(p_orb), "stab_H_pair": p_stab, "ratio": str(Fraction(len(p_orb), autH))})
+        orbits.sort(key=lambda x: (x["size"], x["stab_H_pair"]))
+        return autH, orbits
+
+    # Canonical C10_2 (|Aut|=4, mQ3=2, mM8=5) and C10_4 (|Aut|=8, mQ3=1, mM8=8)
+    C10_2 = make_multigraph([(u, v, 1) for u, v in [
+        (0, 1), (0, 2), (0, 3), (1, 4), (1, 5), (2, 4), (2, 6), (3, 5),
+        (3, 7), (4, 8), (5, 9), (6, 7), (6, 9), (7, 8), (8, 9),
+    ]])
+    C10_4 = make_multigraph([(u, v, 1) for u, v in [
+        (0, 1), (0, 2), (0, 3), (1, 4), (1, 5), (2, 4), (2, 6), (3, 7),
+        (3, 8), (4, 7), (5, 8), (5, 9), (6, 8), (6, 9), (7, 9),
+    ]])
+    orbit_decomp = {}
+    for label, G_m, H_m, exp_orbs, exp_pair_orbs in [
+        ("C10_2_to_M8", C10_2, M8, [(1, 4), (2, 2), (2, 2)], [(4, 4), (8, 2), (8, 2)]),
+        ("C10_2_to_Q3", C10_2, Q3, [(2, 2)], [(24, 2)]),
+        ("C10_4_to_M8", C10_4, M8, [(8, 1)], [(16, 1)]),
+    ]:
+        autG, g_orbs = analyze_edge_orbits(G_m, to_bipartite_incidence(H_m), match_underlying_simple=True)
+        autH, h_orbs = analyze_nonadj_pair_orbits(H_m, to_bipartite_incidence(G_m))
+        require([(o["size"], o["stab_G_e"]) for o in g_orbs] == exp_orbs, f"{label} G orbits mismatch: {g_orbs}")
+        require([(o["size"], o["stab_H_pair"]) for o in h_orbs] == exp_pair_orbs, f"{label} H pair orbits mismatch: {h_orbs}")
+        # Verify per-orbit equality |O_a|/|Aut(G)| == 1/|Aut(G, e_a)| == 1/|Aut(H, {f1,f2})| == |\tilde O_a|/|Aut(H)|
+        for og, oh in zip(g_orbs, h_orbs):
+            require(og["stab_G_e"] == oh["stab_H_pair"], f"{label} stabilizer mismatch")
+            require(Fraction(og["size"], autG) == Fraction(1, og["stab_G_e"]) == Fraction(oh["size"], autH), f"{label} per-orbit fail")
+        m_val = sum(o["size"] for o in g_orbs)
+        nadd_val = sum(o["size"] for o in h_orbs)
+        sum_inv = sum(Fraction(1, o["stab_G_e"]) for o in g_orbs)
+        require(Fraction(m_val, autG) == sum_inv == Fraction(nadd_val, autH), f"{label} orbit sum fail")
+        single_term_holds = all(Fraction(m_val, autG) == Fraction(1, o["stab_G_e"]) for o in g_orbs)
+        if len(g_orbs) > 1:
+            require(not single_term_holds, f"{label}: expected single-term equality to fail for multiple orbits")
+        orbit_decomp[label] = {
+            "aut_G": autG,
+            "aut_H": autH,
+            "m_G_H": m_val,
+            "N_add_H_to_G": nadd_val,
+            "edge_orbits_G": g_orbs,
+            "pair_orbits_H": h_orbs,
+            "m_over_autG": str(Fraction(m_val, autG)),
+            "sum_1_over_stab": str(sum_inv),
+            "Nadd_over_autH": str(Fraction(nadd_val, autH)),
+            "single_term_equality_holds": single_term_holds,
+        }
+    # Also record single-orbit L=5 -> L=4 SUGRA decompositions
+    for label, G_m, H_m in [("Q3_to_V4a", Q3, V4a), ("M8_to_V4b", M8, V4b), ("M8_to_V4c", M8, V4c)]:
+        autG, g_orbs = analyze_edge_orbits(G_m, to_bipartite_incidence(H_m), match_underlying_simple=False)
+        require(len(g_orbs) == 1, f"{label}: expected 1 orbit, got {g_orbs}")
+        sum_inv = sum(Fraction(1, o["stab_G_e"]) for o in g_orbs)
+        m_val = sum(o["size"] for o in g_orbs)
+        autH = auts[label.split("_to_")[1]]
+        require(Fraction(m_val, autG) == sum_inv == Fraction(1, autH), f"{label} OS fail")
+        orbit_decomp[label] = {
+            "aut_G": autG,
+            "aut_H": autH,
+            "m_G_H": m_val,
+            "N_add_H_to_G": 1,
+            "edge_orbits_G": g_orbs,
+            "m_over_autG": str(Fraction(m_val, autG)),
+            "sum_1_over_stab": str(sum_inv),
+            "Nadd_over_autH": str(Fraction(1, autH)),
+            "single_term_equality_holds": True,
+        }
+
     # Verify exact L=2 D=7 sunset poles and subleading/leading sequence (80-dps Arb)
     p331 = theta_pole_arb(3, 3, 1)
     p322 = theta_pole_arb(3, 2, 2)
@@ -399,6 +556,7 @@ def main():
         },
         "proportionality_lambda": ratios,
         "N_add_L4_to_L5_SUGRA": n_add_4_to_5,
+        "orbit_decomposition_Prop1a": orbit_decomp,
         "sum_rule_L4_cubic_nonadj_check": sum_rule_L5,
         "L2_D7_exact_poles": {
             "V_331_exact": "pi/10",
